@@ -1,3 +1,5 @@
+// Vercel only starts a file that imports NestJS itself
+import "@nestjs/core";
 import { createApp } from "./create-app.ts";
 
 // Better to stop here than to open a shop that half works

@@ -10,7 +10,11 @@ if (missing.length) {
   process.exit(1);
 }
 
-const app = await createApp();
-const port = Number(process.env.PORT) || 3003;
-await app.listen(port, "0.0.0.0");
-console.log(`Checkout API is running on port ${port}`);
+async function start() {
+  const app = await createApp();
+  const port = Number(process.env.PORT) || 3003;
+  await app.listen(port, "0.0.0.0");
+  console.log(`Checkout API is running on port ${port}`);
+}
+// Not awaited: Vercel finishes loading this file before it lets the server listen
+void start();

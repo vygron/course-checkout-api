@@ -9,7 +9,7 @@ Object.assign(process.env, {
 for (const name of ["DATABASE_URL", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RESEND_API_KEY"]) delete process.env[name];
 
 // Loaded after the settings above, because addresses are read when brands.ts loads
-const { createApp } = await import("../src/app.ts");
+const { createApp } = await import("../src/create-app.ts");
 const { query } = await import("../src/server/db/client.ts");
 const { saveOrder } = await import("../src/server/services/orders.ts");
 const { emptyBuyer } = await import("../src/shared/buyer.ts");

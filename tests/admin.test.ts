@@ -5,7 +5,7 @@ import sharp from "sharp";
 Object.assign(process.env, { NODE_ENV: "test", LOCAL_DB_DIR: "memory://", SHOP_API_KEY: "test-key", API_URL: "https://login.example", CHECKOUT_URL: "https://shop.example", ADMIN_SETUP_CODE: "first-code" });
 for (const name of ["DATABASE_URL", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RESEND_API_KEY"]) delete process.env[name];
 
-const { createApp } = await import("../src/app.ts");
+const { createApp } = await import("../src/create-app.ts");
 const { AdminController } = await import("../src/routes/admin.controller.ts");
 const { AdminFormsController } = await import("../src/routes/admin-forms.controller.ts");
 const { query } = await import("../src/server/db/client.ts");

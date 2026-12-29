@@ -19,13 +19,14 @@ database. There is no migration tool: add to `src/server/db/schema.ts`, which ru
 
 1. This API runs on Vercel as `course-checkout-api`; a push to `master` puts it online. `overrides` in `package.json` keeps
    `path-to-regexp` at 8 for `@fastify/middie`, because version 9 can't start on Vercel. Wrap work done after a reply in `later()`.
+   Don't add `src/app.ts`, `src/index.ts` or `src/server.ts`: Vercel would start that file instead of `src/main.ts`.
 2. Set everything in `.env.example`. Copy no settings to `checkout-siddhi` except `API_URL` and `SHOP_API_KEY`.
 3. In Razorpay, set the webhook to `<API_URL>/api/payments/webhook`, event `order.paid`.
 
 ## Where things are
 
     src/
-      main.ts, app.ts   start-up, body parsing, security headers
+      main.ts, create-app.ts   start-up, body parsing, security headers
       routes/           the addresses, one controller for each area
       http/             shop key check, cookies, error replies
       pages/            the login pages, plain HTML without scripts

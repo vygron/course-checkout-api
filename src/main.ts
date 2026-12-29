@@ -1,4 +1,4 @@
-import { createApp } from "./app.ts";
+import { createApp } from "./create-app.ts";
 
 // Better to stop here than to open a shop that half works
 const needed = ["SHOP_API_KEY", "DATABASE_URL", "API_URL", "CHECKOUT_URL"];

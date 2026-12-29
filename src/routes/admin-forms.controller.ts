@@ -1,4 +1,5 @@
 import { Controller, UseGuards } from "@nestjs/common";
+import { later } from "../http/later.ts";
 import { AdminGuard } from "../http/admin.guard.ts";
 import { Bearer, CurrentAdmin, Form, PostOk } from "../http/request.ts";
 import { ShopKeyGuard } from "../http/shop-key.guard.ts";
@@ -109,7 +110,7 @@ export class AdminFormsController {
   @UseGuards(AdminGuard)
   async posted(@Form() f: URLSearchParams) {
     const id = forms.text(f, "id");
-    if (await markPosted(id, forms.text(f, "tracking", 120))) void sendPostedEmail(id).catch(console.error);
+    if (await markPosted(id, forms.text(f, "tracking", 120))) later(sendPostedEmail(id));
     return { ok: "Marked as posted." };
   }
 

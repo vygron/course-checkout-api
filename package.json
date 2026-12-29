@@ -18,6 +18,7 @@
     "@nestjs/common": "^12.8.0",
     "@nestjs/core": "^12.8.0",
     "@nestjs/platform-fastify": "^12.8.0",
+    "@vercel/functions": "^4.0.8",
     "fastify": "^5.12.10",
     "postgres": "^4.4.0",
     "reflect-metadata": "^0.2.0",
@@ -27,5 +28,10 @@
   "devDependencies": {
     "@types/node": "^22",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@fastify/middie": {
+      "path-to-regexp": "8.4.2"
+    }
   }
 }

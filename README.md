@@ -17,8 +17,8 @@ database. There is no migration tool: add to `src/server/db/schema.ts`, which ru
 
 ## Going online
 
-1. Host this API as a program that keeps running (`npm run build`, then `npm start`). Emails are sent just after a reply, which
-   hosts that stop the program between requests can cut off.
+1. This API runs on Vercel as `course-checkout-api`; a push to `master` puts it online. `overrides` in `package.json` keeps
+   `path-to-regexp` at 8 for `@fastify/middie`, because version 9 can't start on Vercel. Wrap work done after a reply in `later()`.
 2. Set everything in `.env.example`. Copy no settings to `checkout-siddhi` except `API_URL` and `SHOP_API_KEY`.
 3. In Razorpay, set the webhook to `<API_URL>/api/payments/webhook`, event `order.paid`.
 

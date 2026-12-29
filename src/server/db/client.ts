@@ -30,11 +30,11 @@ async function connect(): Promise<Db> {
   let db: Db;
   if (url) {
     const { default: postgres } = await import("postgres");
-    // prepare: false is required by Supabase's transaction pooler
+    // prepare: false is required by transaction poolers, such as Neon's and Supabase's
     const sql = postgres(url, { prepare: false, max: 5, onnotice: () => {} });
     db = { run: (text, params = []) => sql.unsafe(text, params as never[]), script: (text) => sql.unsafe(text) };
   } else {
-    if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. Add the Supabase connection string to this deployment.");
+    if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. Add the Postgres connection string to this deployment.");
     const { PGlite } = await import("@electric-sql/pglite");
     const dir = process.env.LOCAL_DB_DIR ?? ".data/db";
     if (!dir.startsWith("memory://")) {

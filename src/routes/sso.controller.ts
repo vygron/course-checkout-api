@@ -1,6 +1,7 @@
 import { Controller, Get, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { brands, type BrandId } from "../config/brands.ts";
 import { apiUrl, clients } from "../config/clients.ts";
+import { later } from "../http/later.ts";
 import { cookie, FieldsOf, isOnline, PostOk, setCookie, text, type Fields, type Reply, type Request } from "../http/request.ts";
 import { ShopKeyGuard } from "../http/shop-key.guard.ts";
 import { forgotPage, loginPage, problemPage, resetDonePage, resetPage, signupPage } from "../pages/login-page.ts";
@@ -97,7 +98,7 @@ export class SsoController {
       const shown = this.shown(params), email = text(body, "email");
       return orProblem(reply, async () => {
         const reset = await requestReset(shown.brand, email);
-        if (reset) void sendResetEmail(reset).catch(console.error);
+        if (reset) later(sendResetEmail(reset));
         return html(reply, forgotPage(shown, true));
       }, (e) => forgotPage({ ...shown, email, error: e.message }));
     });

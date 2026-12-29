@@ -1,4 +1,5 @@
 import { Controller, Req } from "@nestjs/common";
+import { later } from "../http/later.ts";
 import { FieldsOf, PostOk, text, type Fields, type Request } from "../http/request.ts";
 import { UserError } from "../server/errors.ts";
 import { sendOrderEmail } from "../server/services/emails.ts";
@@ -8,7 +9,7 @@ import { isRealPayment, isRealWebhook, razorpayKeys } from "../server/services/r
 /** Both may report the same payment. The order is marked once and the email goes out once. */
 async function paid(razorpayOrderId: string, paymentId: string) {
   const order = await markPaid(razorpayOrderId, paymentId);
-  if (order) void sendOrderEmail(order).catch(console.error); // the buyer doesn't wait for the email
+  if (order) later(sendOrderEmail(order)); // the buyer doesn't wait for the email
   return !!order;
 }
 

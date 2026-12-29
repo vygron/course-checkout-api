@@ -1,0 +1,31 @@
+{
+  "name": "checkout-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc",
+    "start": "node --env-file-if-exists=.env.local dist/src/main.js",
+    "dev": "npm run build && NODE_ENV=development npm start",
+    "test": "npm run build && node --test --test-concurrency=2 \"dist/tests/*.test.js\""
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-fastify": "^12.8.0",
+    "fastify": "^5.12.10",
+    "postgres": "^4.4.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.1.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5"
+  }
+}

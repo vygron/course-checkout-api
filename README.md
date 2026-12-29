@@ -1,0 +1,65 @@
+# Checkout API
+
+NestJS on Fastify. The shop's backend, and one login for every website.
+
+    npm install
+    npm run dev      # http://localhost:3003
+    npm test         # builds first, then runs every test
+
+Settings are explained in `.env.example`.
+
+`checkout-siddhi` shows the checkout and the admin, and gets everything from here. The landing pages don't use the API yet.
+
+**Put this API online before deploying the new `checkout-siddhi`.** That website can't build or work without it.
+
+Without `DATABASE_URL`, data is in `.data/db`, which one program can open at a time. `src/server/db/seed/` only fills a brand-new
+database. There is no migration tool: add to `src/server/db/schema.ts`, which runs at every start and must be safe to repeat.
+
+## Going online
+
+1. Host this API as a program that keeps running (`npm run build`, then `npm start`). Emails are sent just after a reply, which
+   hosts that stop the program between requests can cut off.
+2. Set everything in `.env.example`. Copy no settings to `checkout-siddhi` except `API_URL` and `SHOP_API_KEY`.
+3. In Razorpay, set the webhook to `<API_URL>/api/payments/webhook`, event `order.paid`.
+
+## Where things are
+
+    src/
+      main.ts, app.ts   start-up, body parsing, security headers
+      routes/           the addresses, one controller for each area
+      http/             shop key check, cookies, error replies
+      pages/            the login pages, plain HTML without scripts
+      config/           brands, and the websites that may use the login (clients.ts)
+      server/           services, passwords and database
+      shared/           prices, buyer checks and types. Copy every change to checkout-siddhi/src/shared
+
+Throw `UserError` for messages the visitor should see. Every other error is logged and replaced with a general message.
+Relative imports end in `.ts`. Create POST routes with `@PostOk`, because NestJS answers 201 otherwise.
+
+## Connecting a website to the login
+
+Add it to `src/config/clients.ts`. Its server then does this:
+
+1. **Log in**: make a random `code_verifier` and `state`, keep both in a private cookie, and redirect to
+   `<API_URL>/sso/authorize?client=…&redirect_uri=<website>/auth/callback&state=…&code_challenge=…&code_challenge_method=S256`.
+   The challenge is the base64url SHA-256 of the verifier.
+2. **`/auth/callback`**: check that `state` matches the cookie, then `POST /api/sso/token` with the header `x-shop-key` and
+   `{ client, code, code_verifier, redirect_uri }`. Keep the `token` it returns in a private cookie. The code works once, for one minute.
+3. **Every request**: `GET /api/customer/me` with `x-shop-key` and `Authorization: Bearer <token>`. A 401 means logged out.
+4. **Log out**: `POST /api/customer/logout` with the same headers. It logs out of every website in that browser.
+
+Add `&prompt=none` to check quietly: without a login the visitor comes straight back with `error=login_required`.
+Add `&prompt=login` for "Not you?".
+
+## What a landing page needs from the shop
+
+- `GET /api/catalog?brand=rainbow|siddhi`: products, offers, testimonials and policies. Public, never holds course links.
+- `POST /api/checkout/start` with `x-shop-key`, the customer's token if there is one, and `{ brand, items, offers }`, where the last two
+  are IDs with commas between them. Send the visitor to `<CHECKOUT_URL>/checkout/enter?ticket=…` within a minute.
+- `GET /api/customer/me`: the account with its orders, course links and addresses.
+- `POST /api/customer/profile | password | addresses | addresses/remove`.
+
+## Admin
+
+`/api/admin/*` needs both `x-shop-key` and an admin login. Put `@UseGuards(ShopKeyGuard, AdminGuard)` on every new address;
+`tests/admin.test.ts` fails when one is left open.

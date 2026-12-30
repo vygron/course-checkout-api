@@ -8,7 +8,7 @@ NestJS on Fastify. The shop's backend, and one login for every website.
 
 Settings are explained in `.env.example`.
 
-`checkout-siddhi` shows the checkout and the admin, and gets everything from here. The landing pages don't use the API yet.
+`checkout-siddhi` shows the checkout and the admin, and gets everything from here. The landing pages use it for the login, the cart and the account.
 
 **Put this API online before deploying the new `checkout-siddhi`.** That website can't build or work without it.
 
@@ -57,6 +57,8 @@ Add `&prompt=login` for "Not you?".
 - `GET /api/catalog?brand=rainbow|siddhi`: products, offers, testimonials and policies. Public, never holds course links.
 - `POST /api/checkout/start` with `x-shop-key`, the customer's token if there is one, and `{ brand, items, offers }`, where the last two
   are IDs with commas between them. Send the visitor to `<CHECKOUT_URL>/checkout/enter?ticket=…` within a minute.
+- `GET /api/customer/cart`, and `POST /api/customer/cart/add | cart/remove` with `{ id }`: the cart saved in the customer's account, the same on every
+  website. A finished order takes its products out.
 - `GET /api/customer/me`: the account with its orders, course links and addresses.
 - `POST /api/customer/profile | password | addresses | addresses/remove`.
 

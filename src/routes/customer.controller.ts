@@ -1,7 +1,9 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
+import { checkoutUrl } from "../config/clients.ts";
 import { Bearer, FieldsOf, PostOk, text, type Fields } from "../http/request.ts";
 import { ShopKeyGuard } from "../http/shop-key.guard.ts";
 import { listAddresses, removeAddress, saveAddress } from "../server/services/addresses.ts";
+import { addToCart, cartOf, removeFromCart } from "../server/services/cart.ts";
 import { changePassword, customerOrders, hasPassword, logOut, requireCustomer, updateProfile } from "../server/services/customers.ts";
 
 /** A logged-in customer's account. Logging in itself happens in sso.controller.ts. */
@@ -14,6 +16,23 @@ export class CustomerController {
     const { id, name, email, phone } = await requireCustomer(token);
     const [orders, addresses, withPassword] = await Promise.all([customerOrders(id), listAddresses(id), hasPassword(id)]);
     return { name, email, phone, hasPassword: withPassword, addresses, orders };
+  }
+
+  @Get("cart")
+  async cart(@Bearer() token: string) {
+    return cartOf((await requireCustomer(token)).id, checkoutUrl());
+  }
+
+  @PostOk("cart/add")
+  async addItem(@Bearer() token: string, @FieldsOf() body: Fields) {
+    await addToCart((await requireCustomer(token)).id, text(body, "id"));
+    return { ok: true };
+  }
+
+  @PostOk("cart/remove")
+  async removeItem(@Bearer() token: string, @FieldsOf() body: Fields) {
+    await removeFromCart((await requireCustomer(token)).id, text(body, "id"));
+    return { ok: true };
   }
 
   /** Logs out of every website in this browser. */

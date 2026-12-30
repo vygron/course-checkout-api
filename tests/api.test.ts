@@ -220,3 +220,16 @@ test("broken requests get a clear answer", async () => {
   assert.equal((await shop("/api/customer/profile", { name: "x".repeat(1_100_000) })).status, 413);
   assert.equal((await me("made-up")).status, 401);
 });
+
+test("the cart needs the shop key and a login, and is the same on every website", async () => {
+  const { cookie, back, swap } = await join("rainbow", "cart@example.com");
+  const { token } = (await swap(codeIn(back))).json();
+  assert.equal((await send("/api/customer/cart/add", { body: { id: "RH-QUEST" }, headers: { authorization: `Bearer ${token}` } })).status, 403);
+  assert.equal((await shop("/api/customer/cart/add", { id: "RH-QUEST" })).status, 401);
+  assert.equal((await shop("/api/customer/cart/add", { id: "RH-QUEST" }, token)).status, 200);
+  const next = visit("siddhi");
+  const quiet = await send(`/sso/authorize?${next.query}`, { headers: { cookie } });
+  const other = (await next.swap(codeIn(quiet.to))).json().token;
+  const cart = await send("/api/customer/cart", { headers: { "x-shop-key": "test-key", authorization: `Bearer ${other}` } });
+  assert.deepEqual(cart.json().items.map((p: { id: string }) => p.id), ["RH-QUEST"]);
+});

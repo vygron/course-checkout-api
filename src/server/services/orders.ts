@@ -1,6 +1,7 @@
 import type { Buyer } from "../../shared/buyer.ts";
 import { query } from "../db/client.ts";
 import type { OrderLine } from "../../shared/pricing.ts";
+import { removeBought } from "./cart.ts";
 import { allProducts } from "./catalog.ts";
 
 export type OrderStatus = "pending" | "paid" | "demo";
@@ -9,16 +10,18 @@ export async function saveOrder(o: {
   status: "pending" | "demo"; total: number; shipping: number; lines: OrderLine[]; buyer: Buyer; needsShipping: boolean; razorpayOrderId: string | null; customerId?: number; checkoutId?: number; brand?: string; coupon?: string; discount?: number;
 }) {
   const { name, email, phone, address, city, state, pin } = o.buyer;
-  await query(
+  const [saved] = await query<{ order_id: string }>(
     `with o as (
        insert into shop.orders (status, total, shipping, name, email, phone, address, razorpay_order_id, customer_id, checkout_id, brand, coupon, discount)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $10, $11, $12, $13, $14) returning id
      )
      insert into shop.order_items (order_id, product_id, name, brand, price, is_bump, discount)
      select o.id, x.id, x.name, x.brand, x.price, x."isBump", coalesce(x.discount, 0)
-     from o, json_to_recordset($9::text::json) as x(id text, name text, brand text, price int, "isBump" boolean, discount int)`,
+     from o, json_to_recordset($9::text::json) as x(id text, name text, brand text, price int, "isBump" boolean, discount int)
+     returning order_id`,
     [o.status, o.total, o.shipping, name, email, phone, o.needsShipping ? `${address}, ${city}, ${state} ${pin}, India` : "", o.razorpayOrderId, JSON.stringify(o.lines), o.customerId ?? null, o.checkoutId ?? null, o.brand ?? "", o.coupon ?? "", o.discount ?? 0],
   );
+  if (saved && o.status === "demo") await removeBought(saved.order_id);
 }
 
 /** Safe to call twice: the browser and Razorpay's webhook may both report the same payment. */
@@ -28,6 +31,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string) {
      where razorpay_order_id = $1 returning id`,
     [razorpayOrderId, paymentId],
   );
+  if (order) await removeBought(order.id);
   return order?.id;
 }
 

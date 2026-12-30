@@ -98,4 +98,9 @@ alter table shop.customer_sessions add column if not exists sso_hash text refere
 create index if not exists customer_sessions_sso on shop.customer_sessions(sso_hash);
 create table if not exists shop.login_failures (email text not null, at timestamptz not null default now());
 create table if not exists shop.media (id uuid primary key default gen_random_uuid(), bytes bytea not null, created_at timestamptz not null default now());
+create table if not exists shop.cart_items (
+  customer_id int not null references shop.customers(id) on delete cascade,
+  product_id text not null references shop.products(id) on delete cascade,
+  added_at timestamptz not null default now(), primary key (customer_id, product_id)
+);
 `;
